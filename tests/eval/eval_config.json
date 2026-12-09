@@ -1,0 +1,28 @@
+{
+  "criteria": {
+    "tool_trajectory_avg_score": 0.8,
+    "response_match_score": 0.7,
+    "rubric_based_final_response_quality_v1": {
+      "threshold": 0.8,
+      "judge_model_options": {
+        "judge_model": "gemini-2.5-flash",
+        "num_samples": 3
+      },
+      "rubrics": [
+        {
+          "rubric_id": "editorial_quality",
+          "rubric_content": {
+            "text_property": "The response delivers a well-structured, accurate, brand-aligned blog workflow output with clear headings, concrete technical insights, and zero filler clichés."
+          }
+        },
+        {
+          "rubric_id": "seo_and_packaging",
+          "rubric_content": {
+            "text_property": "The agent validates SEO/structure metrics, persists a versioned Markdown artifact, and provides actionable multi-channel distribution copy."
+          }
+        }
+      ]
+    },
+    "safety_v1": 0.95
+  }
+}

@@ -1,0 +1,7 @@
+project_id      = "your-gcp-project-id"
+region          = "us-central1"
+environment     = "staging"
+service_name    = "automated-blog-writer-agent"
+container_image = "us-central1-docker.pkg.dev/your-gcp-project-id/automated-blog-writer-agent/app:latest"
+min_instances   = 0
+max_instances   = 5

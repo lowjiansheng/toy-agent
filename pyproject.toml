@@ -1,0 +1,64 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "automated-blog-writer-agent"
+version = "1.0.0"
+description = "Production-grade Automated Blog Writer Agent built with Google ADK"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Jiansheng Low" }]
+dependencies = [
+    "google-adk>=1.14.0,<3.0.0",
+    "google-genai>=1.20.0",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "opentelemetry-api>=1.28.0",
+    "opentelemetry-sdk>=1.28.0",
+    "opentelemetry-exporter-gcp-trace>=1.9.0",
+    "opentelemetry-exporter-otlp-proto-http>=1.28.0",
+]
+
+[project.optional-dependencies]
+analytics = [
+    "google-cloud-bigquery>=3.27.0",
+    "google-cloud-storage>=2.18.0",
+]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "pytest-cov>=6.0.0",
+    "ruff>=0.8.0",
+    "mypy>=1.13.0",
+    "httpx>=0.28.0",
+]
+
+[project.scripts]
+blog-writer-agent = "blog_writer_agent.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["blog_writer_agent"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "N", "W"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+addopts = "-v --tb=short"
