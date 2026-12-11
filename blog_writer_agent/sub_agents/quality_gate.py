@@ -7,8 +7,8 @@ reports in session state and emits `EventActions(escalate=True)` to exit the
 
 from __future__ import annotations
 
-from collections.abc import AsyncGenerator, Mapping
 import logging
+from collections.abc import AsyncGenerator, Mapping
 from typing import TYPE_CHECKING, Any
 
 from blog_writer_agent.state import (
@@ -57,11 +57,7 @@ def evaluate_quality_gate(
         if isinstance(structure_report, Mapping) and structure_report
         else True
     )
-    seo_metrics = (
-        seo_report.get("metrics", {})
-        if isinstance(seo_report, Mapping)
-        else {}
-    )
+    seo_metrics = seo_report.get("metrics", {}) if isinstance(seo_report, Mapping) else {}
     seo_score = (
         int(seo_metrics.get("seo_score", 100))
         if isinstance(seo_metrics, Mapping) and seo_metrics

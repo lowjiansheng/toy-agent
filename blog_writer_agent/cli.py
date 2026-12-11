@@ -45,8 +45,9 @@ async def run_prompt(prompt: str, *, user_id: str, session_id: str | None) -> st
     ):
         if event.content and event.content.parts:
             for part in event.content.parts:
-                if getattr(part, "text", None) and event.is_final_response():
-                    final_chunks.append(part.text)
+                text = getattr(part, "text", None)
+                if isinstance(text, str) and text and event.is_final_response():
+                    final_chunks.append(text)
 
     return "\n\n".join(final_chunks)
 
@@ -57,7 +58,9 @@ def main(argv: list[str] | None = None) -> int:
         description="Run the Google ADK Automated Blog Writer Agent from the CLI.",
     )
     parser.add_argument("prompt", help="Blog topic, brief, or editorial instruction.")
-    parser.add_argument("--user-id", default="local-author", help="User ID for cross-session memory.")
+    parser.add_argument(
+        "--user-id", default="local-author", help="User ID for cross-session memory."
+    )
     parser.add_argument("--session-id", default=None, help="Optional explicit session ID.")
     parser.add_argument(
         "--show-metrics",
@@ -66,9 +69,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    output = asyncio.run(
-        run_prompt(args.prompt, user_id=args.user_id, session_id=args.session_id)
-    )
+    output = asyncio.run(run_prompt(args.prompt, user_id=args.user_id, session_id=args.session_id))
     print(output)
 
     if args.show_metrics:

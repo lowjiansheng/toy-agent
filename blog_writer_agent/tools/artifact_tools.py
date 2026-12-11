@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
 import json
 import re
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 
 from blog_writer_agent.state import (
@@ -66,7 +66,7 @@ async def save_blog_artifact(
         "slug": clean_slug,
         "status_label": status_label.strip().lower(),
         "artifact_version": md_version,
-        "saved_at": datetime.now(timezone.utc).isoformat(),
+        "saved_at": datetime.now(UTC).isoformat(),
         "word_count": len(markdown_content.split()),
         "seo_summary": tool_context.state.get(KEY_SEO_REPORT, {}),
         "quality_review": tool_context.state.get(KEY_QUALITY_REVIEW, {}),
@@ -80,9 +80,7 @@ async def save_blog_artifact(
     meta_version = await tool_context.save_artifact(meta_filename, meta_part)
 
     # Update user-scoped draft history and app-wide generation counter
-    history: list[dict[str, Any]] = list(
-        tool_context.state.get(KEY_USER_DRAFT_HISTORY, [])
-    )
+    history: list[dict[str, Any]] = list(tool_context.state.get(KEY_USER_DRAFT_HISTORY, []))
     history.append(
         {
             "slug": clean_slug,

@@ -52,9 +52,7 @@ class BlogOutline(BaseModel):
         min_length=3,
         description="Ordered H2 sections forming the body of the blog post.",
     )
-    call_to_action: str = Field(
-        description="Closing takeaway and concrete reader call-to-action."
-    )
+    call_to_action: str = Field(description="Closing takeaway and concrete reader call-to-action.")
 
 
 class CriterionScores(BaseModel):

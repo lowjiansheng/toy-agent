@@ -112,9 +112,7 @@ async def input_safety_guardrail(
         if getattr(content, "role", None) != "user":
             continue
         parts = getattr(content, "parts", None) or []
-        combined_text = " ".join(
-            getattr(part, "text", "") or "" for part in parts
-        ).strip()
+        combined_text = " ".join(getattr(part, "text", "") or "" for part in parts).strip()
         if not combined_text:
             break
         matched = detect_prompt_injection(combined_text)
@@ -169,7 +167,7 @@ async def output_brand_and_secret_guardrail(
             part.text = sanitized
             modified = True
 
-        hits = find_forbidden_brand_phrases(part.text, forbidden_phrases)
+        hits = find_forbidden_brand_phrases(sanitized, forbidden_phrases)
         if hits:
             logger.info(
                 "Brand voice check noted forbidden phrase(s) in draft output: %s",

@@ -172,7 +172,7 @@ def validate_markdown_structure(
     # 1. Check YAML frontmatter presence and required keys
     frontmatter_match = _FRONTMATTER_RE.match(draft_markdown)
     has_frontmatter = frontmatter_match is not None
-    if not has_frontmatter:
+    if frontmatter_match is None:
         issues.append("Missing YAML frontmatter block (`--- ... ---`) at top of document.")
     else:
         fm_body = frontmatter_match.group(1)

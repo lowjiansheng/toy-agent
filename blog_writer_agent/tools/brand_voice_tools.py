@@ -48,9 +48,7 @@ async def save_brand_voice_profile(
 
     # Also store as a versioned user-scoped ADK artifact
     payload = json.dumps(profile, indent=2).encode("utf-8")
-    part = types.Part(
-        inline_data=types.Blob(mime_type="application/json", data=payload)
-    )
+    part = types.Part(inline_data=types.Blob(mime_type="application/json", data=payload))
     version = await tool_context.save_artifact(BRAND_VOICE_ARTIFACT, part)
 
     return {

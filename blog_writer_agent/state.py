@@ -9,10 +9,10 @@ Demonstrates all four ADK state scopes:
 
 from __future__ import annotations
 
-from collections.abc import MutableMapping
-from datetime import datetime, timezone
-from typing import Any
 import uuid
+from collections.abc import Mapping, MutableMapping
+from datetime import UTC, datetime
+from typing import Any
 
 # Session-scoped state keys (active blog workflow)
 KEY_RESEARCH_NOTES = "research_notes"
@@ -87,10 +87,10 @@ def ensure_default_state(state: MutableMapping[str, Any]) -> None:
 
     # Invocation-scoped temp metadata
     state[KEY_TEMP_TRACE_ID] = str(uuid.uuid4())
-    state[KEY_TEMP_RUN_STARTED_AT] = datetime.now(timezone.utc).isoformat()
+    state[KEY_TEMP_RUN_STARTED_AT] = datetime.now(UTC).isoformat()
 
 
-def format_brand_voice_context(state: MutableMapping[str, Any]) -> str:
+def format_brand_voice_context(state: Mapping[str, Any]) -> str:
     """Render the active user brand voice profile into a clean prompt block."""
     profile = state.get(KEY_USER_BRAND_VOICE) or DEFAULT_BRAND_VOICE
     rules = "\n".join(f"- {rule}" for rule in profile.get("style_rules", []))

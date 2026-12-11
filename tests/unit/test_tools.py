@@ -61,7 +61,10 @@ repeatable.
 class TestSeoAndStructureTools(unittest.TestCase):
     def test_compute_seo_and_readability_happy_path(self) -> None:
         # Repeat body prose slightly to exceed 800-word depth threshold
-        long_post = SAMPLE_VALID_POST + ("\n\n" + "Clear engineering examples help readers apply Google ADK patterns quickly. " * 90)
+        long_post = SAMPLE_VALID_POST + (
+            "\n\n"
+            + "Clear engineering examples help readers apply Google ADK patterns quickly. " * 90
+        )
         result = compute_seo_and_readability(
             long_post,
             target_keywords=["Google ADK", "AI agents", "observability"],
@@ -86,9 +89,7 @@ class TestSeoAndStructureTools(unittest.TestCase):
         )
         self.assertEqual(res["status"], "success")
         self.assertEqual(res["metrics"]["keywords"]["nonexistent-keyword"]["occurrences"], 0)
-        self.assertTrue(
-            any("nonexistent-keyword" in rec for rec in res["recommendations"])
-        )
+        self.assertTrue(any("nonexistent-keyword" in rec for rec in res["recommendations"]))
 
     def test_validate_markdown_structure_valid(self) -> None:
         res = validate_markdown_structure(

@@ -77,9 +77,7 @@ def create_observability_plugin(
                 extra={
                     "event": "run_start",
                     "invocation_id": getattr(invocation_context, "invocation_id", None),
-                    "session_id": getattr(
-                        getattr(invocation_context, "session", None), "id", None
-                    ),
+                    "session_id": getattr(getattr(invocation_context, "session", None), "id", None),
                 },
             )
             return None
@@ -275,7 +273,10 @@ def create_observability_plugin(
             self._recorder.record_tool(tool.name, latency_ms, error=is_err)
             if span is not None:
                 span.set_attribute("adk.tool.latency_ms", round(latency_ms, 2))
-                span.set_attribute("adk.tool.status", str(result.get("status", "ok")) if isinstance(result, dict) else "ok")
+                span.set_attribute(
+                    "adk.tool.status",
+                    str(result.get("status", "ok")) if isinstance(result, dict) else "ok",
+                )
                 span.end()
             logger.info(
                 "Tool call completed",

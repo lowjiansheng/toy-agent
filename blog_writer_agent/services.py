@@ -7,8 +7,8 @@ based on environment configuration.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import logging
+from dataclasses import dataclass
 from typing import Any
 
 from blog_writer_agent.config import AgentSettings, get_settings

@@ -6,8 +6,8 @@ explicit human confirmation via ADK's `FunctionTool(..., require_confirmation=..
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
 import hashlib
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 
 from blog_writer_agent.state import (
@@ -69,7 +69,9 @@ async def publish_blog_post(
     raw_bytes = artifact.inline_data.data
     content_sha256 = hashlib.sha256(raw_bytes).hexdigest()[:16]
     quality_review = tool_context.state.get(KEY_QUALITY_REVIEW, {})
-    quality_score = quality_review.get("overall_score") if isinstance(quality_review, dict) else None
+    quality_score = (
+        quality_review.get("overall_score") if isinstance(quality_review, dict) else None
+    )
 
     receipt: dict[str, Any] = {
         "status": "dry_run_ready" if dry_run else "published",
@@ -79,13 +81,11 @@ async def publish_blog_post(
         "artifact": md_filename,
         "content_sha256": content_sha256,
         "quality_score": quality_score,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": datetime.now(UTC).isoformat(),
     }
 
     if not dry_run:
-        published: list[str] = list(
-            tool_context.state.get(KEY_USER_PUBLISHED_SLUGS, [])
-        )
+        published: list[str] = list(tool_context.state.get(KEY_USER_PUBLISHED_SLUGS, []))
         if clean_slug not in published:
             published.append(clean_slug)
         tool_context.state[KEY_USER_PUBLISHED_SLUGS] = published

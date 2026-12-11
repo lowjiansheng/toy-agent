@@ -36,15 +36,11 @@ class AgentSettings:
     )
 
     # Orchestration tuning
-    max_revisions: int = field(
-        default_factory=lambda: _env_int("BLOG_AGENT_MAX_REVISIONS", 3)
-    )
+    max_revisions: int = field(default_factory=lambda: _env_int("BLOG_AGENT_MAX_REVISIONS", 3))
     quality_pass_threshold: int = field(
         default_factory=lambda: _env_int("BLOG_AGENT_QUALITY_THRESHOLD", 85)
     )
-    target_min_words: int = field(
-        default_factory=lambda: _env_int("BLOG_AGENT_MIN_WORDS", 800)
-    )
+    target_min_words: int = field(default_factory=lambda: _env_int("BLOG_AGENT_MIN_WORDS", 800))
 
     # Context & Memory optimization
     context_cache_min_tokens: int = field(
@@ -73,9 +69,7 @@ class AgentSettings:
 
     # Observability & Tracing
     otel_service_name: str = field(
-        default_factory=lambda: os.getenv(
-            "OTEL_SERVICE_NAME", "automated-blog-writer-agent"
-        )
+        default_factory=lambda: os.getenv("OTEL_SERVICE_NAME", "automated-blog-writer-agent")
     )
     otel_traces_exporter: str = field(
         default_factory=lambda: os.getenv("OTEL_TRACES_EXPORTER", "console")
@@ -98,9 +92,7 @@ class AgentSettings:
     # Server
     host: str = field(default_factory=lambda: os.getenv("HOST", "0.0.0.0"))
     port: int = field(default_factory=lambda: _env_int("PORT", 8080))
-    enable_adk_web: bool = field(
-        default_factory=lambda: _env_bool("ENABLE_ADK_WEB", True)
-    )
+    enable_adk_web: bool = field(default_factory=lambda: _env_bool("ENABLE_ADK_WEB", True))
 
 
 def get_settings() -> AgentSettings:
