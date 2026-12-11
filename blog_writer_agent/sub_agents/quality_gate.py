@@ -16,6 +16,7 @@ from blog_writer_agent.state import (
     KEY_REVISION_COUNT,
     KEY_SEO_REPORT,
     KEY_STRUCTURE_REPORT,
+    ReadableState,
 )
 
 if TYPE_CHECKING:
@@ -26,7 +27,7 @@ logger = logging.getLogger(__name__)
 
 
 def evaluate_quality_gate(
-    state: Mapping[str, Any],
+    state: ReadableState,
     *,
     pass_threshold: int = 85,
     min_seo_score: int = 75,

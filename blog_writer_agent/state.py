@@ -10,9 +10,25 @@ Demonstrates all four ADK state scopes:
 from __future__ import annotations
 
 import uuid
-from collections.abc import Mapping, MutableMapping
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, Protocol
+
+
+class ReadableState(Protocol):
+    """Read-only state protocol satisfied by dict, MappingProxyType, and ADK State."""
+
+    def get(self, key: str, default: Any = None) -> Any: ...
+
+
+class MutableState(ReadableState, Protocol):
+    """Mutable state protocol satisfied by dict, MutableMapping, and ADK State."""
+
+    def __contains__(self, key: object) -> bool: ...
+
+    def __setitem__(self, key: str, value: Any) -> None: ...
+
+    def setdefault(self, key: str, default: Any = None) -> Any: ...
+
 
 # Session-scoped state keys (active blog workflow)
 KEY_RESEARCH_NOTES = "research_notes"
@@ -61,7 +77,7 @@ DEFAULT_BRAND_VOICE: dict[str, Any] = {
 EDITORIAL_STANDARDS_VERSION = "1.0.0"
 
 
-def ensure_default_state(state: MutableMapping[str, Any]) -> None:
+def ensure_default_state(state: MutableState) -> None:
     """Populate baseline session, user, app, and temp state keys if absent."""
     # App-scoped defaults
     state.setdefault(KEY_APP_EDITORIAL_VERSION, EDITORIAL_STANDARDS_VERSION)
@@ -90,7 +106,7 @@ def ensure_default_state(state: MutableMapping[str, Any]) -> None:
     state[KEY_TEMP_RUN_STARTED_AT] = datetime.now(UTC).isoformat()
 
 
-def format_brand_voice_context(state: Mapping[str, Any]) -> str:
+def format_brand_voice_context(state: ReadableState) -> str:
     """Render the active user brand voice profile into a clean prompt block."""
     profile = state.get(KEY_USER_BRAND_VOICE) or DEFAULT_BRAND_VOICE
     rules = "\n".join(f"- {rule}" for rule in profile.get("style_rules", []))
