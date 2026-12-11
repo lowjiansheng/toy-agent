@@ -11,6 +11,7 @@ import time
 from typing import TYPE_CHECKING, Any
 
 from blog_writer_agent.config import AgentSettings, get_settings
+from blog_writer_agent.observability.dlp import get_pii_scrubber
 from blog_writer_agent.observability.telemetry import (
     TelemetryRecorder,
     get_telemetry_recorder,
@@ -212,8 +213,16 @@ def create_observability_plugin(
             key = f"{getattr(callback_context, 'invocation_id', 'inv')}:{agent_name}:model"
             _, span = self._model_timers.pop(key, (time.perf_counter(), None))
             self._recorder.record_llm_call(error=True)
+            scrubbed = get_pii_scrubber().scrub_text(str(error))
+            if scrubbed.redaction_count > 0:
+                self._recorder.record_pii_redaction(
+                    scrubbed.redaction_count,
+                    info_types=scrubbed.findings,
+                    backend=scrubbed.backend,
+                )
             if span is not None:
-                span.record_exception(error)
+                span.set_attribute("error.type", type(error).__name__)
+                span.set_attribute("error.message", scrubbed.text)
                 span.end()
             logger.error(
                 "LLM call failed",
@@ -221,7 +230,7 @@ def create_observability_plugin(
                     "event": "llm_error",
                     "agent_name": agent_name,
                     "error_type": type(error).__name__,
-                    "error": str(error),
+                    "error": scrubbed.text,
                 },
             )
             return None
@@ -302,8 +311,16 @@ def create_observability_plugin(
             started, span = self._tool_timers.pop(key, (time.perf_counter(), None))
             latency_ms = (time.perf_counter() - started) * 1000.0
             self._recorder.record_tool(tool.name, latency_ms, error=True)
+            scrubbed = get_pii_scrubber().scrub_text(str(error))
+            if scrubbed.redaction_count > 0:
+                self._recorder.record_pii_redaction(
+                    scrubbed.redaction_count,
+                    info_types=scrubbed.findings,
+                    backend=scrubbed.backend,
+                )
             if span is not None:
-                span.record_exception(error)
+                span.set_attribute("error.type", type(error).__name__)
+                span.set_attribute("error.message", scrubbed.text)
                 span.end()
             logger.error(
                 "Tool call raised exception",
@@ -312,7 +329,7 @@ def create_observability_plugin(
                     "tool_name": tool.name,
                     "latency_ms": round(latency_ms, 2),
                     "error_type": type(error).__name__,
-                    "error": str(error),
+                    "error": scrubbed.text,
                 },
             )
             return None

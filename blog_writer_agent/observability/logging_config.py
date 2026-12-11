@@ -9,6 +9,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from blog_writer_agent.config import AgentSettings, get_settings
+from blog_writer_agent.observability.dlp import PiiScrubber, get_pii_scrubber
 
 _STANDARD_RECORD_ATTRS = frozenset(
     {
@@ -54,18 +55,28 @@ def _current_otel_ids() -> tuple[str | None, str | None]:
 
 
 class StructuredJsonFormatter(logging.Formatter):
-    """Formats log records as single-line JSON with Cloud Logging trace correlation."""
+    """Formats log records as single-line JSON with Cloud Logging trace correlation and PII scrubbing."""
 
-    def __init__(self, project_id: str | None = None) -> None:
+    def __init__(
+        self,
+        project_id: str | None = None,
+        scrubber: PiiScrubber | None = None,
+    ) -> None:
         super().__init__()
         self._project_id = project_id
+        self._scrubber = scrubber
+
+    def _active_scrubber(self) -> PiiScrubber:
+        return self._scrubber if self._scrubber is not None else get_pii_scrubber()
 
     def format(self, record: logging.LogRecord) -> str:
+        scrubber = self._active_scrubber()
+        scrubbed_message = scrubber.scrub_for_logging(record.getMessage())
         payload: dict[str, Any] = {
             "timestamp": datetime.fromtimestamp(record.created, tz=UTC).isoformat(),
             "severity": record.levelname,
             "logger": record.name,
-            "message": record.getMessage(),
+            "message": scrubbed_message.text,
         }
 
         trace_id, span_id = _current_otel_ids()
@@ -81,10 +92,12 @@ class StructuredJsonFormatter(logging.Formatter):
 
         for key, value in record.__dict__.items():
             if key not in _STANDARD_RECORD_ATTRS and not key.startswith("_"):
-                payload[key] = value
+                scrubbed_val, _, _ = scrubber.scrub_value(value, allow_remote=False)
+                payload[key] = scrubbed_val
 
         if record.exc_info:
-            payload["exception"] = self.formatException(record.exc_info)
+            formatted_exc = self.formatException(record.exc_info)
+            payload["exception"] = scrubber.scrub_for_logging(formatted_exc).text
 
         return json.dumps(payload, default=str, ensure_ascii=False)
 
@@ -96,7 +109,12 @@ def configure_logging(settings: AgentSettings | None = None) -> None:
 
     handler = logging.StreamHandler(sys.stdout)
     if cfg.log_format.lower() == "json":
-        handler.setFormatter(StructuredJsonFormatter(project_id=cfg.google_cloud_project))
+        handler.setFormatter(
+            StructuredJsonFormatter(
+                project_id=cfg.google_cloud_project,
+                scrubber=PiiScrubber.from_settings(cfg),
+            )
+        )
     else:
         handler.setFormatter(logging.Formatter("%(asctime)s [%(levelname)s] %(name)s: %(message)s"))
 

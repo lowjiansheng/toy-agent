@@ -49,3 +49,21 @@ variable "enable_bq_analytics" {
   type        = bool
   default     = true
 }
+
+variable "enable_cloud_dlp" {
+  description = "Enable Google Cloud DLP (Sensitive Data Protection) for PII & secret scrubbing."
+  type        = bool
+  default     = true
+}
+
+variable "dlp_inspect_template" {
+  description = "Optional Cloud DLP inspect template resource name."
+  type        = string
+  default     = ""
+}
+
+variable "dlp_deidentify_template" {
+  description = "Optional Cloud DLP de-identify template resource name."
+  type        = string
+  default     = ""
+}

@@ -5,6 +5,20 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass, field
 
+DEFAULT_DLP_INFO_TYPES: tuple[str, ...] = (
+    "EMAIL_ADDRESS",
+    "PHONE_NUMBER",
+    "US_SOCIAL_SECURITY_NUMBER",
+    "CREDIT_CARD_NUMBER",
+    "IP_ADDRESS",
+    "PERSON_NAME",
+    "STREET_ADDRESS",
+    "GCP_API_KEY",
+    "AUTH_TOKEN",
+    "JSON_WEB_TOKEN",
+    "ENCRYPTION_KEY",
+)
+
 
 def _env_bool(name: str, default: bool) -> bool:
     raw = os.getenv(name)
@@ -18,6 +32,14 @@ def _env_int(name: str, default: int) -> int:
     if raw is None or not raw.strip():
         return default
     return int(raw.strip())
+
+
+def _env_csv(name: str, default: tuple[str, ...]) -> tuple[str, ...]:
+    raw = os.getenv(name)
+    if raw is None or not raw.strip():
+        return default
+    items = tuple(item.strip() for item in raw.split(",") if item.strip())
+    return items or default
 
 
 @dataclass(frozen=True)
@@ -87,6 +109,23 @@ class AgentSettings:
     )
     bq_analytics_table_id: str = field(
         default_factory=lambda: os.getenv("BQ_ANALYTICS_TABLE_ID", "blog_agent_events")
+    )
+
+    # PII & Sensitive Data Protection (Google Cloud DLP)
+    dlp_enabled: bool = field(default_factory=lambda: _env_bool("DLP_ENABLED", False))
+    dlp_location: str = field(default_factory=lambda: os.getenv("DLP_LOCATION", "global"))
+    dlp_inspect_template: str | None = field(
+        default_factory=lambda: os.getenv("DLP_INSPECT_TEMPLATE") or None
+    )
+    dlp_deidentify_template: str | None = field(
+        default_factory=lambda: os.getenv("DLP_DEIDENTIFY_TEMPLATE") or None
+    )
+    dlp_min_likelihood: str = field(
+        default_factory=lambda: os.getenv("DLP_MIN_LIKELIHOOD", "LIKELY")
+    )
+    dlp_fail_closed: bool = field(default_factory=lambda: _env_bool("DLP_FAIL_CLOSED", False))
+    dlp_info_types: tuple[str, ...] = field(
+        default_factory=lambda: _env_csv("DLP_INFO_TYPES", DEFAULT_DLP_INFO_TYPES)
     )
 
     # Server

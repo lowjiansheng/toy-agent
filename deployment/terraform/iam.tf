@@ -8,6 +8,7 @@ locals {
   runtime_project_roles = toset([
     "roles/aiplatform.user",
     "roles/cloudtrace.agent",
+    "roles/dlp.user",
     "roles/logging.logWriter",
     "roles/monitoring.metricWriter",
   ])

@@ -28,6 +28,9 @@ analytics = [
     "google-cloud-bigquery>=3.27.0",
     "google-cloud-storage>=2.18.0",
 ]
+security = [
+    "google-cloud-dlp>=3.25.0",
+]
 dev = [
     "pytest>=8.3.0",
     "pytest-asyncio>=0.24.0",

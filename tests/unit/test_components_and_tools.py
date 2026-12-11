@@ -261,7 +261,8 @@ class TestCallbacks(unittest.TestCase):
         redacted = asyncio.run(output_brand_and_secret_guardrail(ctx, leaked_resp))  # type: ignore[arg-type]
         self.assertIs(redacted, leaked_resp)
         assert leaked_resp.content is not None
-        self.assertIn("[REDACTED_SECRET]", leaked_resp.content.parts[1].text or "")
+        self.assertIn("[AUTH_TOKEN]", leaked_resp.content.parts[1].text or "")
+        self.assertNotIn("sk-1234567890", leaked_resp.content.parts[1].text or "")
         self.assertIn("in today's fast-paced world", ctx.state["temp:forbidden_phrase_hits"])
 
         # Output guardrail: clean response & empty content return None

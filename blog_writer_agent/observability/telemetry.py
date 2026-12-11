@@ -13,9 +13,17 @@ from blog_writer_agent.config import AgentSettings, get_settings
 logger = logging.getLogger(__name__)
 
 
+def _int_counter() -> dict[str, int]:
+    return defaultdict(int)
+
+
+def _float_lists() -> dict[str, list[float]]:
+    return defaultdict(list)
+
+
 @dataclass
 class TelemetryRecorder:
-    """Thread-safe runtime metrics accumulator for agents, LLM calls, and tools."""
+    """Thread-safe runtime metrics accumulator for agents, LLM calls, tools, and PII scrubbing."""
 
     _lock: threading.Lock = field(default_factory=threading.Lock, init=False, repr=False)
     total_runs: int = 0
@@ -23,11 +31,14 @@ class TelemetryRecorder:
     total_llm_errors: int = 0
     total_input_tokens: int = 0
     total_output_tokens: int = 0
-    agent_invocations: dict[str, int] = field(default_factory=lambda: defaultdict(int))
-    agent_latency_ms: dict[str, list[float]] = field(default_factory=lambda: defaultdict(list))
-    tool_invocations: dict[str, int] = field(default_factory=lambda: defaultdict(int))
-    tool_errors: dict[str, int] = field(default_factory=lambda: defaultdict(int))
-    tool_latency_ms: dict[str, list[float]] = field(default_factory=lambda: defaultdict(list))
+    total_pii_redactions: int = 0
+    agent_invocations: dict[str, int] = field(default_factory=_int_counter)
+    agent_latency_ms: dict[str, list[float]] = field(default_factory=_float_lists)
+    tool_invocations: dict[str, int] = field(default_factory=_int_counter)
+    tool_errors: dict[str, int] = field(default_factory=_int_counter)
+    tool_latency_ms: dict[str, list[float]] = field(default_factory=_float_lists)
+    pii_redactions_by_type: dict[str, int] = field(default_factory=_int_counter)
+    pii_redactions_by_backend: dict[str, int] = field(default_factory=_int_counter)
 
     def record_run(self) -> None:
         with self._lock:
@@ -65,6 +76,21 @@ class TelemetryRecorder:
             if error:
                 self.tool_errors[tool_name] += 1
 
+    def record_pii_redaction(
+        self,
+        count: int,
+        *,
+        info_types: tuple[str, ...] = (),
+        backend: str = "local_fallback",
+    ) -> None:
+        if count <= 0:
+            return
+        with self._lock:
+            self.total_pii_redactions += count
+            self.pii_redactions_by_backend[backend] += count
+            for info_type in info_types:
+                self.pii_redactions_by_type[info_type] += 1
+
     def snapshot(self) -> dict[str, Any]:
         """Return a JSON-serializable summary of collected operational metrics."""
         with self._lock:
@@ -96,6 +122,11 @@ class TelemetryRecorder:
                     "errors": dict(self.tool_errors),
                     "avg_latency_ms": avg_tool_ms,
                 },
+                "security": {
+                    "pii_redactions": self.total_pii_redactions,
+                    "redactions_by_type": dict(self.pii_redactions_by_type),
+                    "redactions_by_backend": dict(self.pii_redactions_by_backend),
+                },
             }
 
     def reset(self) -> None:
@@ -106,11 +137,14 @@ class TelemetryRecorder:
             self.total_llm_errors = 0
             self.total_input_tokens = 0
             self.total_output_tokens = 0
+            self.total_pii_redactions = 0
             self.agent_invocations.clear()
             self.agent_latency_ms.clear()
             self.tool_invocations.clear()
             self.tool_errors.clear()
             self.tool_latency_ms.clear()
+            self.pii_redactions_by_type.clear()
+            self.pii_redactions_by_backend.clear()
 
 
 _GLOBAL_RECORDER = TelemetryRecorder()

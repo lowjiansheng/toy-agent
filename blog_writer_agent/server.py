@@ -54,6 +54,7 @@ def create_server(settings: AgentSettings | None = None) -> Any:
                 "app_name": cfg.app_name,
                 "model": cfg.default_model,
                 "otel_exporter": cfg.otel_traces_exporter,
+                "dlp_enabled": cfg.dlp_enabled,
             }
         )
 

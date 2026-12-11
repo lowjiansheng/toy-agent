@@ -19,7 +19,7 @@ COPY pyproject.toml README.md ./
 COPY blog_writer_agent ./blog_writer_agent
 
 RUN uv venv /opt/venv \
-    && VIRTUAL_ENV=/opt/venv uv pip install --no-cache ".[analytics]"
+    && VIRTUAL_ENV=/opt/venv uv pip install --no-cache ".[analytics,security]"
 
 # -----------------------------------------------------------------------------
 # Stage 2: Minimal hardened runtime image (non-root)

@@ -4,6 +4,7 @@ locals {
     "artifactregistry.googleapis.com",
     "bigquery.googleapis.com",
     "cloudtrace.googleapis.com",
+    "dlp.googleapis.com",
     "logging.googleapis.com",
     "monitoring.googleapis.com",
     "run.googleapis.com",
@@ -106,6 +107,34 @@ resource "google_cloud_run_v2_service" "blog_writer_agent" {
       env {
         name  = "ENABLE_ADK_WEB"
         value = var.environment == "prod" ? "false" : "true"
+      }
+      env {
+        name  = "DLP_ENABLED"
+        value = var.enable_cloud_dlp ? "true" : "false"
+      }
+      env {
+        name  = "DLP_LOCATION"
+        value = var.region
+      }
+      env {
+        name  = "DLP_FAIL_CLOSED"
+        value = var.environment == "prod" ? "true" : "false"
+      }
+
+      dynamic "env" {
+        for_each = var.dlp_inspect_template != "" ? [1] : []
+        content {
+          name  = "DLP_INSPECT_TEMPLATE"
+          value = var.dlp_inspect_template
+        }
+      }
+
+      dynamic "env" {
+        for_each = var.dlp_deidentify_template != "" ? [1] : []
+        content {
+          name  = "DLP_DEIDENTIFY_TEMPLATE"
+          value = var.dlp_deidentify_template
+        }
       }
 
       dynamic "env" {
