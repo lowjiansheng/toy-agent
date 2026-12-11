@@ -182,10 +182,11 @@ class TestAdkAppAssembly(unittest.TestCase):
             create_service_bundle(AgentSettings(memory_service_uri="redis://invalid"))
 
     def test_server_health_and_metrics_routes(self) -> None:
-        from blog_writer_agent.config import AgentSettings
-        from blog_writer_agent.server import create_server
         from fastapi import FastAPI
         from fastapi.testclient import TestClient
+
+        from blog_writer_agent.config import AgentSettings
+        from blog_writer_agent.server import create_server
 
         with patch("google.adk.cli.fast_api.get_fast_api_app", return_value=FastAPI()):
             app = create_server(AgentSettings(otel_traces_exporter="none", log_format="text"))
